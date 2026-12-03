@@ -6,26 +6,109 @@ editor: visual
 
 ## Introduction
 
-Our project aims to design a paper helicopter that would stay in the air for as long as possible. We manipulate 4 factors in the helicopter design to find the best setting to optimize airtime, quantify the most important factors in optimizing airtime, and explore interaction effects between factors. These factors include rotor length, leg length, leg width, and inclusion of a paper clip. For each of factors, there will be a low and a high setting, which will correspond to shorter and longer lengths or inclusion/exclusion of a paperclip.
+Our project aims to understand which factors are important when designing a paper helicopter. We manipulate 4 factors in the helicopter design to find the best setting to optimize airtime, quantify the most important factors in optimizing airtime, and explore interaction effects between factors. We are aiming to answer three research questions:
+
+1.  Which factors seem to be the most important for making helicopters that fly longer?
+
+2.  Is there any evidence that the effect of rotor length differs by leg width?
+
+3.  What would you recommend as the ideal combination to make the helicopter fly long?
 
 ## Experimental Design
 
-For our experiment, we decided to do a full factorial design so that we are able to accurately estimate any order interaction effects.
+For our experiment, we decided to do a full factorial design so that we are able to accurately estimate any order interaction effects. The factors are rotor length, leg length, leg width, and inclusion of a paper clip on the leg. For each factor, there is a low and a high setting, which correspond to shorter and longer lengths or inclusion/exclusion of a paper clip. For shorthand in our analysis, we also code the four factors in order as A, B, C, D. A capital letter represents a high setting for a factor and no letter represents a low setting. - represents all factors set to the low setting. For example, a helicopter coded as AB has the high setting for factors A and B and the low setting for factors C and D.
 
-| Factor                 | Low setting (-) | High setting (+) |
+| Factor (Letter)        | Low setting (-) | High setting (+) |
 |------------------------|-----------------|------------------|
-| Rotor Length (A)       |                 |                  |
-| Leg Length (B)         |                 |                  |
-| Leg Width (C)          |                 |                  |
-| Paper Clip on Leg? (D) |                 |                  |
+| Rotor Length (A)       | 7.5cm           | 8.5cm            |
+| Leg Length (B)         | 7.5cm           | 12cm             |
+| Leg Width (C)          | 3.2cm           | 5.0cm            |
+| Paper Clip on Leg? (D) | No              | Yes              |
+
+We constructed eight helicopters, one for each combination of rotor length (A), leg length (B), and leg width (C). Each helicopter was dropped eight times, four times with a paper clip attached to its leg and four times without, for a total of 64 drops. To randomize the order in which we tested the two levels of paper clip presence (D), we independently generated a random permutation of four 1s and four 0s for each helicopter. A 1 indicated that the paper clip would be attached for that drop, while a 0 indicated that it would be removed. For example, the sequence for the A and AD treatment combinations began with 1, 1, 0, indicating that the first two drops were conducted with the paper clip attached and the third without. The randomized drop sequences are shown in the table below. We chose to randomize the order of the paper clip conditions to help reduce potential confounding between the effect of factor D and changes in helicopter performance over successive drops.
+
+| Factor Combination | Ordering               |
+|--------------------|------------------------|
+| A and AD           | 1, 1, 0, 1, 0, 0, 0, 1 |
+| B and BD           | 0, 0, 1, 0, 0, 1, 1, 1 |
+| C and CD           | 1, 0, 1, 1, 0, 0, 0, 1 |
+| AB and ABD         | 1, 0, 1, 1, 0, 0, 0, 1 |
+| AC and ACD         | 1, 0, 0, 0, 0, 1, 1, 1 |
+| BC and BCD         | 1, 0, 1, 1, 0, 1, 0, 0 |
+| ABC and ABCD       | 0, 0, 1, 1, 0, 1, 0, 1 |
+| \- and D           | 1, 0, 0, 0, 1, 0, 1, 1 |
+
+## Analysis and Results
 
 ```{r}
-#run when we are ready
+#| include: false
+
+library(tidyverse)
+```
+
+We first fit a linear regression model on our data and check whether model assumptions hold.
+
+```{r}
+
 #import data 
+thedata <- read_csv("Paper_Helicopters_Data.csv")
+y <- thedata$`Airtime(s)`
 
 #regression
-#regfull = lm(y~a*b*c*d, data = thedata)
+regfull = lm(y~a*b*c*d, data = thedata)
 #summary(regfull)
+```
+
+```{r}
+
+#Residuals-versus-fitted-values
+
+plot(y = regfull$residuals,
+     x = regfull$fitted.values,
+     xlab = "Fitted values",
+     ylab = "Residuals",
+     main = "Residuals versus Fitted Values")
+
+abline(h = 0)
+```
+
+```{r}
+
+#Residuals by factor level
+
+par(mfrow = c(2, 2))
+
+for (v in c("a", "b", "c", "d")) {
+  plot(y = regfull$residuals,
+       x = thedata[[v]],
+       xlab = paste("Factor", toupper(v)),
+       ylab = "Residuals",
+       main = paste("Residuals by Factor", toupper(v)))
+  abline(h = 0)
+}
+
+par(mfrow = c(1, 1))
+```
+
+```{r}
+
+#Check normality of residuals
+
+qqnorm(regfull$residuals)
+qqline(regfull$residuals)
+```
+
+To assess whether the assumptions of our linear model were satisfied, we examined three diagnostic plots and considered our experimental design:
+
+-   Linearity: The residuals-versus-fitted-values plot shows no clear pattern.
+
+-   Homoscedasticity: The residuals-versus-fitted-values plot shows no obvious fanning. Additionally, the residuals by factor level exhibit relatively similar spreads.
+
+-   Normality: The normal Q-Q plot shows that the residuals generally follow the reference line, with some deviations in the tails. These departures do not appear severe enough to warrant transforming the response variable.
+
+-   Independence: We randomized the assignment of paper clips across drops to mitigate potential order effects. However, because individual helicopters were dropped multiple times, there is potential for dependence between observations from the same helicopter.
+
+```{r}
 
 ##If you prefer a more parsimonious model, try a model with all two-way interactions and set the rest to zero.  why?
 #3 way interactions, and definitely 4 way interactions, generally are hard to interpret
@@ -34,19 +117,68 @@ For our experiment, we decided to do a full factorial design so that we are able
 #noticeably worse fit than the model with all interactions.  If so, you might want to interpret the model with higher order interactions.
 #you also can compare the R^2 to see if adding the interactions helped much.
 
-#regnoint = lm(y~a*b + a*c + a*d + b*c + b*d + c*d, data = thedata)
-#summary(regnoint)
+regnoint = lm(y~a*b + a*c + a*d + b*c + b*d + c*d, data = thedata)
+summary(regnoint)
 
 #nested F test
-#anova(regnoint, regfull)
+anova(regnoint, regfull)
 ```
 
-## Results
+### RQ1
 
+To assess the relative importance of each factor on flight time, we compare the full factorial model to four reduced model, where each excluded a different factor and all the interactions with that factor.
+
+```{r}
+
+regnoa = lm(y~b*c*d, data = thedata)
+anova(regnoa, regfull)
+```
+
+```{r}
+
+regnob = lm(y~a*c*d, data = thedata)
+anova(regnob, regfull)
+```
+
+```{r}
+
+regnoc = lm(y~a*b*d, data = thedata)
+anova(regnoc, regfull)
+```
+
+```{r}
+
+regnod = lm(y~a*c*b, data = thedata)
+anova(regnod, regfull)
+```
+
+All four p-values are \<0.01, so we conclude that each factor significant contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, which suggests it is potentially the most important factor. Factors C and D showed similar levels of importance, followed by factor B.
+
+### RQ2
+
+To assess if there is evidence that the effect of rotor length differs by leg width, we compare the full factorial model to a reduced model with no interactions for rotor length (A) and leg width (C).
+
+```{r}
+
+noacint = lm(y ~ a*b*d + b*c*d, data = thedata)
+anova(noacint, regfull)
+```
+
+All four p-values are \<0.01, so we conclude that each factor significant contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, which suggests it is potentially the most important factor. Factors C and D showed similar levels of importance, followed by factor B.
+
+-   if we doubt constant variance, we should estimate the means (CI will be huge because n=4)
+
+-   RQ2: want to compare model with no interactions for rotor length and leg length vs model that has them all OR we could asses whether all two way fits reasonably well
+
+-   RQ1: nested-f test where you compare full model vs models totally dropping one of the factors
+
+-   RQ3: change baselines to get CIs
+
+<!-- -->
+
+-   need to check regression assumptions
 -   talk about model results
-
 -   answer our questions
-
 -   talk about nested F test
 
 ## Conclusion
