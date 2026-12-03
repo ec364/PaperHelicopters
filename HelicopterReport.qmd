@@ -6,7 +6,7 @@ editor: visual
 
 ## Introduction
 
-Our project aims to design a paper helicopter that would stay in the air for as long as possible. We manipulate 4 factors in the helicopter design to find the best setting to optimize airtime, quantify the most important factors in optimizing airtime, and explore interaction effects between factors. These factors include rotor length, leg length, leg width, and inclusion of a paper clip. For each of factors, there will be a low and a high setting, which will correspond to shorter and longer lengths or inclusion/exclusion of a paperclip.
+Our project aims to understand which factors are important when designing a paper helicopter. We manipulate 4 factors in the helicopter design to find the best setting to optimize airtime, quantify the most important factors in optimizing airtime, and explore interaction effects between factors. The factors are rotor length, leg length, leg width, and inclusion of a paper clip on the leg. For each factor, there is a low and a high setting, which will correspond to shorter and longer lengths or inclusion/exclusion of a paperclip. We assembled the helicopters according to the specifications in the instructions for the project.
 
 ## Experimental Design
 
@@ -20,12 +20,20 @@ For our experiment, we decided to do a full factorial design so that we are able
 | Paper Clip on Leg? (D) |                 |                  |
 
 ```{r}
+
+library(tidyverse)
+```
+
+```{r}
 #run when we are ready
 #import data 
 
+thedata <- read_csv("Paper_Helicopters_Data.csv")
+y <- thedata$`Airtime(s)`
+
 #regression
-#regfull = lm(y~a*b*c*d, data = thedata)
-#summary(regfull)
+regfull = lm(y~a*b*c*d, data = thedata)
+summary(regfull)
 
 ##If you prefer a more parsimonious model, try a model with all two-way interactions and set the rest to zero.  why?
 #3 way interactions, and definitely 4 way interactions, generally are hard to interpret
@@ -34,11 +42,11 @@ For our experiment, we decided to do a full factorial design so that we are able
 #noticeably worse fit than the model with all interactions.  If so, you might want to interpret the model with higher order interactions.
 #you also can compare the R^2 to see if adding the interactions helped much.
 
-#regnoint = lm(y~a*b + a*c + a*d + b*c + b*d + c*d, data = thedata)
-#summary(regnoint)
+regnoint = lm(y~a*b + a*c + a*d + b*c + b*d + c*d, data = thedata)
+summary(regnoint)
 
 #nested F test
-#anova(regnoint, regfull)
+anova(regnoint, regfull)
 ```
 
 ## Results
