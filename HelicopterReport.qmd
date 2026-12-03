@@ -6,18 +6,33 @@ editor: visual
 
 ## Introduction
 
-Our project aims to understand which factors are important when designing a paper helicopter. We manipulate 4 factors in the helicopter design to find the best setting to optimize airtime, quantify the most important factors in optimizing airtime, and explore interaction effects between factors. The factors are rotor length, leg length, leg width, and inclusion of a paper clip on the leg. For each factor, there is a low and a high setting, which will correspond to shorter and longer lengths or inclusion/exclusion of a paperclip. We assembled the helicopters according to the specifications in the instructions for the project.
+Our project aims to understand which factors are important when designing a paper helicopter. We manipulate 4 factors in the helicopter design to find the best setting to optimize airtime, quantify the most important factors in optimizing airtime, and explore interaction effects between factors.
 
 ## Experimental Design
 
-For our experiment, we decided to do a full factorial design so that we are able to accurately estimate any order interaction effects.
+For our experiment, we decided to do a full factorial design so that we are able to accurately estimate any order interaction effects. The factors are rotor length, leg length, leg width, and inclusion of a paper clip on the leg. For each factor, there is a low and a high setting, which correspond to shorter and longer lengths or inclusion/exclusion of a paper clip. For shorthand in our analysis, we also code the four factors in order as A, B, C, D.
 
 | Factor                 | Low setting (-) | High setting (+) |
 |------------------------|-----------------|------------------|
-| Rotor Length (A)       |                 |                  |
-| Leg Length (B)         |                 |                  |
-| Leg Width (C)          |                 |                  |
-| Paper Clip on Leg? (D) |                 |                  |
+| Rotor Length (A)       | 7.5cm           | 8.5cm            |
+| Leg Length (B)         | 7.5cm           | 12cm             |
+| Leg Width (C)          | 3.2cm           | 5.0cm            |
+| Paper Clip on Leg? (D) | No              | Yes              |
+
+To save on time while still using the full factorial design, we created 8 helicopters for each combination of rotor length (A), leg length (B), and leg width (C). To allow for low and high settings for the presence of a paperclip, we randomly initialized a sequence of with 4 drops being with a paper clip and 4 drops being without one.
+
+| Factor Combination | Ordering               |
+|--------------------|------------------------|
+| A and AD           | 1, 1, 0, 1, 0, 0, 0, 1 |
+| B and BD           | 0, 0, 1, 0, 0, 1, 1, 1 |
+| C and CD           | 1, 0, 1, 1, 0, 0, 0, 1 |
+| AB and ABD         | 1, 0, 1, 1, 0, 0, 0, 1 |
+| AC and ACD         | 1, 0, 0, 0, 0, 1, 1, 1 |
+| BC and BCD         | 1, 0, 1, 1, 0, 1, 0, 0 |
+| ABC and ABCD       | 0, 0, 1, 1, 0, 1, 0, 1 |
+| \- and D           | 1, 0, 0, 0, 1, 0, 1, 1 |
+
+## Analysis
 
 ```{r}
 
