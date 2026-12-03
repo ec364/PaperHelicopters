@@ -129,22 +129,28 @@ To investigate RQ1, we perform nested F-tests between our full interaction effec
 ```{r}
 
 regnoa = lm(y~b*c*d, data = thedata)
+anova(regnoa, regfull)
 ```
 
 ```{r}
 
 regnob = lm(y~a*c*d, data = thedata)
+anova(regnob, regfull)
 ```
 
 ```{r}
 
 regnoc = lm(y~a*b*d, data = thedata)
+anova(regnoc, regfull)
 ```
 
 ```{r}
 
 regnod = lm(y~a*c*b, data = thedata)
+anova(regnod, regfull)
 ```
+
+To assess the relative importance of each factor on flight time, we compared the full factorial model to four reduced model, where each excluded a different factor and all the interactions with that factor. All four p-values are \<0.01, so we conclude that each factor significant contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, which suggests it is potentially the most important factor. Factors C and D showed similar levels of importance, followed by factor B.
 
 -   if we doubt constant variance, we should estimate the means (CI will be huge because n=4)
 
