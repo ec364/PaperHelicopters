@@ -6,7 +6,13 @@ editor: visual
 
 ## Introduction
 
-Our project aims to understand which factors are important when designing a paper helicopter. We manipulate 4 factors in the helicopter design to find the best setting to optimize airtime, quantify the most important factors in optimizing airtime, and explore interaction effects between factors.
+Our project aims to understand which factors are important when designing a paper helicopter. We manipulate 4 factors in the helicopter design to find the best setting to optimize airtime, quantify the most important factors in optimizing airtime, and explore interaction effects between factors. We are aiming to answer three research questions:
+
+1.  Which factors seem to be the most important for making helicopters that fly longer?
+
+2.  Is there any evidence that the effect of rotor length differs by leg width?
+
+3.  What would you recommend as the ideal combination to make the helicopter fly long?
 
 ## Experimental Design
 
@@ -32,23 +38,77 @@ We constructed eight helicopters, one for each combination of rotor length (A), 
 | ABC and ABCD       | 0, 0, 1, 1, 0, 1, 0, 1 |
 | \- and D           | 1, 0, 0, 0, 1, 0, 1, 1 |
 
-## Analysis
+## Results and Analysis
 
 ```{r}
+#| include: false
 
 library(tidyverse)
 ```
 
-```{r}
-#run when we are ready
-#import data 
+We first fit a linear regression model on our data and check whether model assumptions hold.
 
+```{r}
+
+#import data 
 thedata <- read_csv("Paper_Helicopters_Data.csv")
 y <- thedata$`Airtime(s)`
 
 #regression
 regfull = lm(y~a*b*c*d, data = thedata)
-summary(regfull)
+#summary(regfull)
+```
+
+```{r}
+
+#Residuals-versus-fitted-values
+
+plot(y = regfull$residuals,
+     x = regfull$fitted.values,
+     xlab = "Fitted values",
+     ylab = "Residuals",
+     main = "Residuals versus Fitted Values")
+
+abline(h = 0)
+```
+
+```{r}
+
+#Residuals by factor level
+
+par(mfrow = c(2, 2))
+
+for (v in c("a", "b", "c", "d")) {
+  plot(y = regfull$residuals,
+       x = thedata[[v]],
+       xlab = paste("Factor", toupper(v)),
+       ylab = "Residuals",
+       main = paste("Residuals by Factor", toupper(v)))
+  abline(h = 0)
+}
+
+par(mfrow = c(1, 1))
+```
+
+```{r}
+
+#Check normality of residuals
+
+qqnorm(regfull$residuals)
+qqline(regfull$residuals)
+```
+
+To assess whether the assumptions of our linear model were satisfied, we examined three diagnostic plots and considered our experimental design:
+
+-   Linearity: The residuals-versus-fitted-values plot shows no clear pattern.
+
+-   Homoscedasticity: The residuals-versus-fitted-values plot shows no obvious fanning. Additionally, the residuals by factor level exhibit relatively similar spreads.
+
+-   Normality: The normal Q-Q plot shows that the residuals generally follow the reference line, with some deviations in the tails. These departures do not appear severe enough to warrant transforming the response variable.
+
+-   Independence: We randomized the assignment of paper clips across drops to mitigate potential order effects. However, because individual helicopters were dropped multiple times, there is potential for dependence between observations from the same helicopter.
+
+```{r}
 
 ##If you prefer a more parsimonious model, try a model with all two-way interactions and set the rest to zero.  why?
 #3 way interactions, and definitely 4 way interactions, generally are hard to interpret
@@ -64,12 +124,41 @@ summary(regnoint)
 anova(regnoint, regfull)
 ```
 
-## Results
+To investigate RQ1, we perform nested F-tests between our full interaction effect model and models that drop every coefficients for one of the factors.
 
+```{r}
+
+regnoa = lm(y~b*c*d, data = thedata)
+```
+
+```{r}
+
+regnob = lm(y~a*c*d, data = thedata)
+```
+
+```{r}
+
+regnoc = lm(y~a*b*d, data = thedata)
+```
+
+```{r}
+
+regnod = lm(y~a*c*b, data = thedata)
+```
+
+-   if we doubt constant variance, we should estimate the means (CI will be huge because n=4)
+
+-   RQ2: want to compare model with no interactions for rotor length and leg length vs model that has them all OR we could asses whether all two way fits reasonably well
+
+-   RQ1: nested-f test where you compare full model vs models totally dropping one of the factors
+
+-   RQ3: change baselines to get CIs
+
+<!-- -->
+
+-   need to check regression assumptions
 -   talk about model results
-
 -   answer our questions
-
 -   talk about nested F test
 
 ## Conclusion
