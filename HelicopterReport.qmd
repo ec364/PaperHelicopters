@@ -10,16 +10,16 @@ Our project aims to understand which factors are important when designing a pape
 
 ## Experimental Design
 
-For our experiment, we decided to do a full factorial design so that we are able to accurately estimate any order interaction effects. The factors are rotor length, leg length, leg width, and inclusion of a paper clip on the leg. For each factor, there is a low and a high setting, which correspond to shorter and longer lengths or inclusion/exclusion of a paper clip. For shorthand in our analysis, we also code the four factors in order as A, B, C, D.
+For our experiment, we decided to do a full factorial design so that we are able to accurately estimate any order interaction effects. The factors are rotor length, leg length, leg width, and inclusion of a paper clip on the leg. For each factor, there is a low and a high setting, which correspond to shorter and longer lengths or inclusion/exclusion of a paper clip. For shorthand in our analysis, we also code the four factors in order as A, B, C, D. A capital letter represents a high setting for a factor and no letter represents a low setting. - represents all factors set to the low setting. For example, a helicopter coded as AB has the high setting for factors A and B and the low setting for factors C and D.
 
-| Factor                 | Low setting (-) | High setting (+) |
+| Factor (Letter)        | Low setting (-) | High setting (+) |
 |------------------------|-----------------|------------------|
 | Rotor Length (A)       | 7.5cm           | 8.5cm            |
 | Leg Length (B)         | 7.5cm           | 12cm             |
 | Leg Width (C)          | 3.2cm           | 5.0cm            |
 | Paper Clip on Leg? (D) | No              | Yes              |
 
-To save on time while still using the full factorial design, we created 8 helicopters for each combination of rotor length (A), leg length (B), and leg width (C). To allow for low and high settings for the presence of a paperclip, we randomly initialized a sequence of with 4 drops being with a paper clip and 4 drops being without one.
+We tested 4 flights at each experimental condition. To save on time, we created 8 helicopters for each combination of rotor length (A), leg length (B), and leg width (C). To test for low and high settings for the presence of a paperclip, we randomly initialized sequences of length 8 for each pair of high/low settings in D. Each sequence contains four 1s, representing the high setting, and four 0s, representing the low setting. For example, for the factor combination of A and AD, we first did two flights of the AD helicopter, and then we removed the paperclip to make it an A helicopter and did one flight.
 
 | Factor Combination | Ordering               |
 |--------------------|------------------------|
