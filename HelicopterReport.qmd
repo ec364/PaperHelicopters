@@ -38,7 +38,7 @@ We constructed eight helicopters, one for each combination of rotor length (A), 
 | ABC and ABCD       | 0, 0, 1, 1, 0, 1, 0, 1 |
 | \- and D           | 1, 0, 0, 0, 1, 0, 1, 1 |
 
-## Results and Analysis
+## Analysis and Results
 
 ```{r}
 #| include: false
@@ -124,7 +124,9 @@ summary(regnoint)
 anova(regnoint, regfull)
 ```
 
-To investigate RQ1, we perform nested F-tests between our full interaction effect model and models that drop every coefficients for one of the factors.
+### RQ1
+
+To assess the relative importance of each factor on flight time, we compare the full factorial model to four reduced model, where each excluded a different factor and all the interactions with that factor.
 
 ```{r}
 
@@ -150,7 +152,19 @@ regnod = lm(y~a*c*b, data = thedata)
 anova(regnod, regfull)
 ```
 
-To assess the relative importance of each factor on flight time, we compared the full factorial model to four reduced model, where each excluded a different factor and all the interactions with that factor. All four p-values are \<0.01, so we conclude that each factor significant contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, which suggests it is potentially the most important factor. Factors C and D showed similar levels of importance, followed by factor B.
+All four p-values are \<0.01, so we conclude that each factor significant contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, which suggests it is potentially the most important factor. Factors C and D showed similar levels of importance, followed by factor B.
+
+### RQ2
+
+To assess if there is evidence that the effect of rotor length differs by leg width, we compare the full factorial model to a reduced model with no interactions for rotor length (A) and leg width (C).
+
+```{r}
+
+noacint = lm(y ~ a*b*d + b*c*d, data = thedata)
+anova(noacint, regfull)
+```
+
+All four p-values are \<0.01, so we conclude that each factor significant contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, which suggests it is potentially the most important factor. Factors C and D showed similar levels of importance, followed by factor B.
 
 -   if we doubt constant variance, we should estimate the means (CI will be huge because n=4)
 
