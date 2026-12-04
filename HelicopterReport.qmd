@@ -246,4 +246,4 @@ With only four flights per treatment condition, our confidence intervals are rel
 
 ## Conclusion
 
--   summarize.
+In this project, we answered question related to the design of a paper helicopter by manipulating design factors and conducting a randomized experiment. We decided to conduct a full factorial design experiment to be able to accurately estimate all interactions effects. We found that rotor length is the most important factor in making helicopters fly longer. In addition, we found that there is evidence that the effect of rotor length differs by leg width. To build a helicopter that maximizes airtime, we recommend setting rotor length and leg width to the high level (longer), and setting leg length and paper clip to the low level (shorter length and no paper clip).
