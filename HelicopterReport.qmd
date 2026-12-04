@@ -238,28 +238,11 @@ third  <- m$y[m$a==1 & m$b==0 & m$c==1 & m$d==1]
 (best - third)  + c(-1, 1) * tcrit * se_diff
 ```
 
-Ricky: The AC combination produced the highest estimated mean flight time of 2.315 seconds, with a 95% confidence interval of 2.165–2.465 seconds. ABC and ACD, with estimated mean flight times of 2.150 and 2.135 seconds, respectively, also performed well. All three of the highest-performing combinations had factors A and C set to level 1. However, there is uncertainty regarding which combination truly maximizes mean flight time. With only four flights per treatment condition, our confidence intervals are relatively wide compared to the differences among the three highest-performing combinations. Additionally, inconsistencies in our dropping technique may have introduced variability in flight times. Nevertheless, based on our point estimates, we recommend the AC combination to maximize mean flight time.
+Ricky: The AC combination produced the highest estimated mean flight time of 2.315 seconds, with a 95% confidence interval of 2.165–2.465 seconds. ABC and ACD, with estimated mean flight times of 2.150 and 2.135 seconds, respectively, also performed well. All three of the highest-performing combinations had factors A and C set to level 1.
 
-Our recommendation for creating the ideal helicopter that will fly long is the combination of A high, B low, C high, and D low (longer rotor length, shorter leg length, longer leg width, and no paper clip). This combination has a mean estimated fly time of 2.315 seconds, with 95% CI of 2.17 to 2.46 seconds.
+However, there is uncertainty regarding which combination truly maximizes mean flight time. We looked at the confidence intervals of the difference between our recommendation (AC) and the next best models (ABC and ACD). For the comparison between best and second best model, the 95% CI of their difference is inclusive of 0. This is the same case for the comparison of the best and third best model. Hence, the differences between the best, second best, and third best planes are within sampling variability.
 
-However, the combination of A high, B high, C high, and D low (longer rotor length, longer leg length, longer leg width, and no paper clip) and the combination of A high, B low, C high, and D high (longer rotor length, shorter leg length, longer leg width, and paper clip) have similar estimated mean fly time. To see if our best recommendation offers a significant improvement in flight time, we found the confidence intervals in their differences in flight time. Confidence interval for the difference between best design and second best design includes 0.
-
-*should we talk about whether or not the others are that different?*
-
--   if we doubt constant variance, we should estimate the means (CI will be huge because n=4)
-
--   RQ2: want to compare model with no interactions for rotor length and leg length vs model that has them all OR we could asses whether all two way fits reasonably well
-
--   RQ1: nested-f test where you compare full model vs models totally dropping one of the factors
-
--   RQ3: change baselines to get CIs
-
-<!-- -->
-
--   need to check regression assumptions
--   talk about model results
--   answer our questions
--   talk about nested F test
+With only four flights per treatment condition, our confidence intervals are relatively wide compared to the differences among the three highest-performing combinations. Additionally, inconsistencies in our dropping technique may have introduced variability in flight times. Nevertheless, based on our point estimates, we recommend the AC combination to maximize mean flight time.
 
 ## Conclusion
 
