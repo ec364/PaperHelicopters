@@ -25,7 +25,7 @@ For our experiment, we decided to do a full factorial design so that we are able
 | Leg Width (C)          | 3 cm            | 6 cm             |
 | Paper Clip on Leg? (D) | No              | Yes              |
 
-We constructed eight helicopters, one for each combination of rotor length (A), leg length (B), and leg width (C). Each helicopter was dropped eight times, four times with a paper clip attached to its leg and four times without, for a total of 64 drops. To randomize the order in which we tested the two levels of paper clip presence (D), we independently generated a random permutation of four 1s and four 0s for each helicopter. A 1 indicated that the paper clip would be attached for that drop, while a 0 indicated that it would be removed. For example, the sequence for the A and AD treatment combinations began with 1, 1, 0, indicating that the first two drops were conducted with the paper clip attached and the third without. The randomized drop sequences are shown in the table below. We chose to randomize the order of the paper clip conditions to help reduce potential confounding between the effect of factor D and changes in helicopter performance over successive drops.
+We constructed eight helicopters, one for each combination of rotor length (A), leg length (B), and leg width (C). Each helicopter was dropped eight times, four times with a paper clip attached to its leg and four times without, for a total of 64 drops. To randomize the order in which we tested the two levels of factor D, we independently generated a random permutation of four 1s and four 0s for each helicopter. A 1 represented the high level of factor D (paper clip attached), while a 0 represented the low level (paper clip absent). For example, the randomized sequence for the helicopter used in the A and AD treatment conditions began with 1, 1, 0, indicating that the first two drops were conducted with the paper clip attached and the third without. The randomized drop sequences are shown in the table below. We randomized the order of the paper clip conditions to reduce potential confounding between the effect of factor D and changes in helicopter performance over successive drops, such as those resulting from wear and tear.
 
 | Factor Combination | Ordering               |
 |--------------------|------------------------|
@@ -99,7 +99,7 @@ Linear assumptions are met in the full model, and we assume them to be met in su
 
 ## Question 1: Which factors seem to be the most important for making helicopters that fly longer?
 
-To assess the relative importance of each factor on flight time, we compare the full factorial model to four reduced model, where each excluded a different factor and all the interactions with that factor.
+To assess the relative importance of each factor on flight time, we compare the full factorial model to four reduced models, where each excludes a different factor and all the interactions with that factor.
 
 ```{r}
 #regression without A
