@@ -52,7 +52,7 @@ We first fit a linear regression model on our data and check whether model assum
 
 #import data 
 thedata <- read_csv("Paper_Helicopters_Data.csv")
-y <- thedata$`Airtime(s)`
+thedata$y <- thedata$`Airtime(s)`
 
 #regression
 regfull = lm(y~a*b*c*d, data = thedata)
@@ -152,7 +152,7 @@ regnod = lm(y~a*c*b, data = thedata)
 anova(regnod, regfull)
 ```
 
-All four p-values are \<0.01, so we conclude that each factor significant contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, which suggests it is potentially the most important factor. Factors C and D showed similar levels of importance, followed by factor B.
+The nested F-tests comparing the full factorial model to each reduced model yielded p-values below 0.01 for all four factors. Thus, we reject each null hypothesis that the main effect and all interaction effects involving the corresponding factor are zero. There is sufficient evidence that each factor significantly contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, suggesting that rotor length is the most important factor under this criterion. Factors C and D exhibited similar levels of importance, followed by factor B.
 
 ### RQ2
 
@@ -164,7 +164,89 @@ noacint = lm(y ~ a*b*d + b*c*d, data = thedata)
 anova(noacint, regfull)
 ```
 
-All four p-values are \<0.01, so we conclude that each factor significant contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, which suggests it is potentially the most important factor. Factors C and D showed similar levels of importance, followed by factor B.
+The nested F-test comparing the full factorial model to a reduced model with no interactions for rotor length (A) and leg width (C) has a p-value below 0.01. We reject the null hypothesis that the interaction effects between rotor length and leg width are zero, and there is sufficient evidence that the effect of rotor length differs by leg width.
+
+### RQ3
+
+To investigate the ideal combination of factors to make a helicopter fly the longest, we estimate the average airtime for each treatment condition. We do this by changing the baseline of our original full factorial regression model to each of the 16 treatment conditions. This method allows us to produce confidence intervals with our estimates.
+
+```{r}
+
+thedata$a_rev = 1 - thedata$a
+thedata$b_rev = 1 - thedata$b
+thedata$c_rev = 1 - thedata$c
+thedata$d_rev = 1 - thedata$d
+```
+
+```{r}
+
+# No factors reversed
+reg0000 = regfull
+
+# One factor reversed
+reg1000 = lm(y ~ a_rev*b*c*d, data = thedata)
+reg0100 = lm(y ~ a*b_rev*c*d, data = thedata)
+reg0010 = lm(y ~ a*b*c_rev*d, data = thedata)
+reg0001 = lm(y ~ a*b*c*d_rev, data = thedata)
+
+# Two factors reversed
+reg1100 = lm(y ~ a_rev*b_rev*c*d, data = thedata)
+reg1010 = lm(y ~ a_rev*b*c_rev*d, data = thedata)
+reg1001 = lm(y ~ a_rev*b*c*d_rev, data = thedata)
+reg0110 = lm(y ~ a*b_rev*c_rev*d, data = thedata)
+reg0101 = lm(y ~ a*b_rev*c*d_rev, data = thedata)
+reg0011 = lm(y ~ a*b*c_rev*d_rev, data = thedata)
+
+# Three factors reversed
+reg1110 = lm(y ~ a_rev*b_rev*c_rev*d, data = thedata)
+reg1101 = lm(y ~ a_rev*b_rev*c*d_rev, data = thedata)
+reg1011 = lm(y ~ a_rev*b*c_rev*d_rev, data = thedata)
+reg0111 = lm(y ~ a*b_rev*c_rev*d_rev, data = thedata)
+
+# All factors reversed
+reg1111 = lm(y ~ a_rev*b_rev*c_rev*d_rev, data = thedata)
+```
+
+```{r}
+
+models = list(
+  "0" = reg0000,
+  "A" = reg1000,
+  "B" = reg0100,
+  "C" = reg0010,
+  "D" = reg0001,
+  "AB" = reg1100,
+  "AC" = reg1010,
+  "AD" = reg1001,
+  "BC" = reg0110,
+  "BD" = reg0101,
+  "CD" = reg0011,
+  "ABC" = reg1110,
+  "ABD" = reg1101,
+  "ACD" = reg1011,
+  "BCD" = reg0111,
+  "ABCD" = reg1111
+)
+
+results = data.frame(
+  combination = names(models),
+  estimate = NA,
+  lower = NA,
+  upper = NA
+)
+
+for (i in 1:length(models)) {
+  
+  results$estimate[i] = coef(models[[i]])[1]
+  results$lower[i] = confint(models[[i]])[1,1]
+  results$upper[i] = confint(models[[i]])[1,2]
+  
+}
+
+results = arrange(results, desc(estimate))
+
+print(results)
+```
 
 -   if we doubt constant variance, we should estimate the means (CI will be huge because n=4)
 
