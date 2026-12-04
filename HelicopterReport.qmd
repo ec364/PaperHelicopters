@@ -38,7 +38,7 @@ We constructed eight helicopters, one for each combination of rotor length (A), 
 | ABC and ABCD       | 0, 0, 1, 1, 0, 1, 0, 1 |
 | \- and D           | 1, 0, 0, 0, 1, 0, 1, 1 |
 
-## Analysis and Results
+## Analysis
 
 ```{r}
 #| include: false
@@ -46,7 +46,7 @@ We constructed eight helicopters, one for each combination of rotor length (A), 
 library(tidyverse)
 ```
 
-We first fit a linear regression model on our data and check whether model assumptions hold.
+### Full Regression Model
 
 ```{r}
 
@@ -59,17 +59,12 @@ regfull = lm(y~a*b*c*d, data = thedata)
 #summary(regfull)
 ```
 
+### Full Model Diagnostics
+
 ```{r}
 
-#Residuals-versus-fitted-values
-
-plot(y = regfull$residuals,
-     x = regfull$fitted.values,
-     xlab = "Fitted values",
-     ylab = "Residuals",
-     main = "Residuals versus Fitted Values")
-
-abline(h = 0)
+#makes 4 model diganostics graphs
+plot(regfull)
 ```
 
 ```{r}
@@ -90,14 +85,6 @@ for (v in c("a", "b", "c", "d")) {
 par(mfrow = c(1, 1))
 ```
 
-```{r}
-
-#Check normality of residuals
-
-qqnorm(regfull$residuals)
-qqline(regfull$residuals)
-```
-
 To assess whether the assumptions of our linear model were satisfied, we examined three diagnostic plots and considered our experimental design:
 
 -   Linearity: The residuals-versus-fitted-values plot shows no clear pattern.
@@ -108,53 +95,41 @@ To assess whether the assumptions of our linear model were satisfied, we examine
 
 -   Independence: We randomized the assignment of paper clips across drops to mitigate potential order effects. However, because individual helicopters were dropped multiple times, there is potential for dependence between observations from the same helicopter.
 
-```{r}
+Linear assumptions are met in the full model, and we assume them to be met in subsequent simpler models.
 
-##If you prefer a more parsimonious model, try a model with all two-way interactions and set the rest to zero.  why?
-#3 way interactions, and definitely 4 way interactions, generally are hard to interpret
-#As a result, we often assume that they are negligible.  This assumption needs to be checked!
-#For example, you can look at the nested F test to see if the model with all 2-way interactions has
-#noticeably worse fit than the model with all interactions.  If so, you might want to interpret the model with higher order interactions.
-#you also can compare the R^2 to see if adding the interactions helped much.
-
-regnoint = lm(y~a*b + a*c + a*d + b*c + b*d + c*d, data = thedata)
-summary(regnoint)
-
-#nested F test
-anova(regnoint, regfull)
-```
-
-### RQ1
+## Question 1: Which factors seem to be the most important for making helicopters that fly longer?
 
 To assess the relative importance of each factor on flight time, we compare the full factorial model to four reduced model, where each excluded a different factor and all the interactions with that factor.
 
 ```{r}
-
+#regression without A
 regnoa = lm(y~b*c*d, data = thedata)
 anova(regnoa, regfull)
 ```
 
 ```{r}
-
+#regression without B
 regnob = lm(y~a*c*d, data = thedata)
 anova(regnob, regfull)
 ```
 
 ```{r}
-
+#regression without C
 regnoc = lm(y~a*b*d, data = thedata)
 anova(regnoc, regfull)
 ```
 
 ```{r}
-
+#regression without D
 regnod = lm(y~a*c*b, data = thedata)
 anova(regnod, regfull)
 ```
 
-The nested F-tests comparing the full factorial model to each reduced model yielded p-values below 0.01 for all four factors. Thus, we reject each null hypothesis that the main effect and all interaction effects involving the corresponding factor are zero. There is sufficient evidence that each factor significantly contributes to explaining variation in flight time. Removing factor A resulted in the largest increase in residual sum of squares, suggesting that rotor length is the most important factor under this criterion. Factors C and D exhibited similar levels of importance, followed by factor B.
+The nested F-tests comparing the full factorial model to each reduced model yielded p-values below 0.01 for all four factors. Thus, we reject each null hypothesis that the main effect and all interaction effects involving the corresponding factor are zero. There is sufficient evidence that each factor significantly contributes to explaining variation in flight time.
 
-### RQ2
+Removing factor A resulted in the largest increase in residual sum of squares, suggesting that rotor length is the most important factor under this criterion. Factors C and D exhibited similar levels of importance, followed by factor B.
+
+## Question 2: Is there any evidence that the effect of rotor length differs by leg width?
 
 To assess if there is evidence that the effect of rotor length differs by leg width, we compare the full factorial model to a reduced model with no interactions for rotor length (A) and leg width (C).
 
@@ -164,14 +139,14 @@ noacint = lm(y ~ a*b*d + b*c*d, data = thedata)
 anova(noacint, regfull)
 ```
 
-The nested F-test comparing the full factorial model to a reduced model with no interactions for rotor length (A) and leg width (C) has a p-value below 0.01. We reject the null hypothesis that the interaction effects between rotor length and leg width are zero, and there is sufficient evidence that the effect of rotor length differs by leg width.
+The nested F-test comparing the full factorial model to a reduced model with no interactions for rotor length (A) and leg width (C) has a p-value below 0.01. We reject the null hypothesis that the interaction effects between rotor length and leg width are zero. There is sufficient evidence that the effect of rotor length differs by leg width.
 
-### RQ3
+## Question 3: What would you recommend as the ideal combination to make the helicopter fly long?
 
 To investigate the ideal combination of factors to make a helicopter fly the longest, we estimate the average airtime for each treatment condition. We do this by changing the baseline of our original full factorial regression model to each of the 16 treatment conditions. This method allows us to produce confidence intervals with our estimates.
 
 ```{r}
-
+#changing the baseline
 thedata$a_rev = 1 - thedata$a
 thedata$b_rev = 1 - thedata$b
 thedata$c_rev = 1 - thedata$c
@@ -246,9 +221,28 @@ for (i in 1:length(models)) {
 results = arrange(results, desc(estimate))
 
 print(results)
+
 ```
 
-The AC combination produced the highest estimated mean flight time of 2.315 seconds, with 95% CI of 2.165-2.465 seconds. ABC and ACD, with estimated mean flight times of 2.15 and 2.13 seconds, respectively, also performed well. All three of the highest-performing combinations had factors A and C set to level 1. It is important to note that there is considerable uncertainty regarding which combination maximizes mean flight time. This is because we only have four flights for each treatment condition, so our CIs are wide. Nevertheless, based on our point estimates, we recommend the AC combination to maximize mean flight time.
+```{r}
+#are the differences significant between best, second best, and third best?
+m <- aggregate(y ~ a + b + c + d, data = thedata, FUN = mean)
+se_diff <- sigma(regfull) * sqrt(2/4)
+tcrit <- qt(0.975, df.residual(regfull))
+
+best   <- m$y[m$a==1 & m$b==0 & m$c==1 & m$d==0]
+second <- m$y[m$a==1 & m$b==1 & m$c==1 & m$d==0]
+third  <- m$y[m$a==1 & m$b==0 & m$c==1 & m$d==1]
+
+(best - second) + c(-1, 1) * tcrit * se_diff
+(best - third)  + c(-1, 1) * tcrit * se_diff
+```
+
+Our recommendation for creating the ideal helicopter that will fly long is the combination of A high, B low, C high, and D low (longer rotor length, shorter leg length, longer leg width, and no paper clip). This combination has a mean estimated fly time of 2.315 seconds, with 95% CI of 2.17 to 2.46 seconds.
+
+However, the combination of A high, B high, C high, and D low (longer rotor length, longer leg length, longer leg width, and no paper clip) and the combination of A high, B low, C high, and D high (longer rotor length, shorter leg length, longer leg width, and paper clip) have similar estimated mean fly time. To see if our best recommendation offers a significant improvement in flight time, we found the confidence intervals in their differences in flight time. Confidence interval for the difference between best design and second best design includes 0.
+
+*should we talk about whether or not the others are that different?*
 
 -   if we doubt constant variance, we should estimate the means (CI will be huge because n=4)
 
